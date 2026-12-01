@@ -7,6 +7,9 @@ public class StreamSelectorItem
     [YamlMember(Alias = "audio_language", ApplyNamingConventions = false)]
     public List<string> AudioLanguages { get; set; } = [];
 
+    [YamlMember(Alias = "audio_streams", ApplyNamingConventions = false)]
+    public List<int> AudioStreams { get; set; } = [];
+
     [YamlMember(Alias = "audio_title_allowlist", ApplyNamingConventions = false)]
     public List<string> AudioTitleAllowlist { get; set; } = [];
 

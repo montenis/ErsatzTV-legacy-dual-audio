@@ -67,7 +67,11 @@ public class ChannelConfigConverter(IConfigElementRepository configElementReposi
             BitrateKbps = ffmpegProfile.AudioBitrate,
             BufferKbps = ffmpegProfile.AudioBufferSize,
             Channels = ffmpegProfile.AudioChannels,
-            SampleRateHz = ffmpegProfile.AudioSampleRate * 1000
+            SampleRateHz = ffmpegProfile.AudioSampleRate * 1000,
+            Tracks = channel.DualAudioEnabled ? 2 : 1,
+            StreamIndexes = channel.DualAudioEnabled
+                ? [channel.PreferredAudioTrack1 ?? 1, channel.PreferredAudioTrack2 ?? channel.PreferredAudioTrack1 ?? 1]
+                : []
         };
 
         // next rejects loudness normalization with audio copy

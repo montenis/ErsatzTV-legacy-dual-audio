@@ -141,6 +141,13 @@ else
     </MudSelect>
 </MudStack>
 <MudStack Row="true" Breakpoint="Breakpoint.SmAndDown" Class="form-field-stack gap-md-8 mb-5">
+    <div class="d-flex"><MudText>Streaming Engine</MudText></div>
+    <MudSelect @bind-Value="_model.StreamingEngine" For="@(() => _model.StreamingEngine)">
+        <MudSelectItem Value="@(StreamingEngine.Legacy)">Legacy</MudSelectItem>
+        <MudSelectItem Value="@(StreamingEngine.Next)">Next</MudSelectItem>
+    </MudSelect>
+</MudStack>
+<MudStack Row="true" Breakpoint="Breakpoint.SmAndDown" Class="form-field-stack gap-md-8 mb-5">
     <div class="d-flex">
         <MudText>Streaming Mode</MudText>
     </div>
@@ -192,6 +199,21 @@ else
         </div>
         <MudTextField @bind-Value="_model.PreferredAudioTitle" For="@(() => _model.PreferredAudioTitle)"/>
     </MudStack>
+    <MudStack Row="true" Breakpoint="Breakpoint.SmAndDown" Class="form-field-stack gap-md-8 mb-5">
+        <div class="d-flex"><MudText>Audio Mode</MudText></div>
+        <MudSwitch @bind-Value="_model.DualAudioEnabled" Color="Color.Primary">Dual audio</MudSwitch>
+    </MudStack>
+    @if (_model.DualAudioEnabled)
+    {
+    <MudStack Row="true" Breakpoint="Breakpoint.SmAndDown" Class="form-field-stack gap-md-8 mb-5">
+        <div class="d-flex"><MudText>First Audio Track</MudText></div>
+        <MudNumericField T="int?" @bind-Value="_model.PreferredAudioTrack1" Label="Stream index" Clearable="true" />
+    </MudStack>
+    <MudStack Row="true" Breakpoint="Breakpoint.SmAndDown" Class="form-field-stack gap-md-8 mb-5">
+        <div class="d-flex"><MudText>Second Audio Track</MudText></div>
+        <MudNumericField T="int?" @bind-Value="_model.PreferredAudioTrack2" Label="Stream index (duplicates first when unavailable)" Clearable="true" />
+    </MudStack>
+    }
     <MudStack Row="true" Breakpoint="Breakpoint.SmAndDown" Class="form-field-stack gap-md-8 mb-5">
         <div class="d-flex">
             <MudText>Preferred Subtitle Language</MudText>
@@ -398,13 +420,16 @@ else
                         _model.PlayoutMode = channelViewModel.PlayoutMode;
                         _model.MirrorSourceChannelId = channelViewModel.MirrorSourceChannelId;
                         _model.PlayoutOffset = channelViewModel.PlayoutOffset;
-                        _model.StreamingEngine = StreamingEngine.Next;
+                        _model.StreamingEngine = channelViewModel.StreamingEngine;
                         _model.NextEngineTextSubtitleMode = channelViewModel.NextEngineTextSubtitleMode;
                         _model.StreamingMode = channelViewModel.StreamingMode;
                         _model.StreamSelectorMode = channelViewModel.StreamSelectorMode;
                         _model.StreamSelector = channelViewModel.StreamSelector;
                         _model.PreferredAudioLanguageCode = channelViewModel.PreferredAudioLanguageCode;
                         _model.PreferredAudioTitle = channelViewModel.PreferredAudioTitle;
+                        _model.PreferredAudioTrack1 = channelViewModel.PreferredAudioTrack1;
+                        _model.PreferredAudioTrack2 = channelViewModel.PreferredAudioTrack2;
+                        _model.DualAudioEnabled = channelViewModel.DualAudioEnabled;
                         _model.WatermarkId = channelViewModel.WatermarkId;
                         _model.FallbackFillerId = channelViewModel.FallbackFillerId;
                         _model.PreferredSubtitleLanguageCode = channelViewModel.PreferredSubtitleLanguageCode;

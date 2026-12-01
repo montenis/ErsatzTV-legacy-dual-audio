@@ -198,7 +198,7 @@ public class IptvController : StreamingControllerBase
             return NotFound();
         }
 
-        // if mode is "unspecified" - find the configured mode and set it or redirect
+        // Resolve the configured streaming mode before selecting the engine.
         if (string.IsNullOrWhiteSpace(mode) || mode == "mixed")
         {
             foreach (ChannelViewModel channel in maybeChannel)
@@ -215,6 +215,21 @@ public class IptvController : StreamingControllerBase
                         return Redirect($"~/iptv/channel/{channelNumber}.ts");
                 }
             }
+        }
+
+        bool useLegacyEngine = maybeChannel.Map(c => c.StreamingEngine is StreamingEngine.Legacy).IfNone(false);
+        if (useLegacyEngine && mode is "segmenter" or "segmenter-v2" or "segmenter-fmp4")
+        {
+            return await _mediator.Send(
+                    new GetHlsPlaylistByChannelNumber(
+                        Request.Scheme,
+                        Request.Host.ToString(),
+                        channelNumber,
+                        mode),
+                    cancellationToken)
+                .Map(r => r.Match<IActionResult>(
+                    playlist => Content(playlist, "application/vnd.apple.mpegurl"),
+                    error => BadRequest(error.Value)));
         }
 
         // cached playlist urls can still carry the legacy mode

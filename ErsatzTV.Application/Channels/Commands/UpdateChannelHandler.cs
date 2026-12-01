@@ -50,6 +50,9 @@ public class UpdateChannelHandler(
                                 c.FFmpegProfileId != update.FFmpegProfileId ||
                                 c.PreferredAudioLanguageCode != update.PreferredAudioLanguageCode ||
                                 c.PreferredAudioTitle != update.PreferredAudioTitle ||
+                                c.PreferredAudioTrack1 != update.PreferredAudioTrack1 ||
+                                c.PreferredAudioTrack2 != update.PreferredAudioTrack2 ||
+                                c.DualAudioEnabled != update.DualAudioEnabled ||
                                 c.PreferredSubtitleLanguageCode != update.PreferredSubtitleLanguageCode ||
                                 c.MusicVideoCreditsMode != update.MusicVideoCreditsMode ||
                                 c.SubtitleMode != update.SubtitleMode;
@@ -65,6 +68,9 @@ public class UpdateChannelHandler(
         c.StreamSelector = update.StreamSelector;
         c.PreferredAudioLanguageCode = update.PreferredAudioLanguageCode;
         c.PreferredAudioTitle = update.PreferredAudioTitle;
+        c.PreferredAudioTrack1 = update.PreferredAudioTrack1;
+        c.PreferredAudioTrack2 = update.PreferredAudioTrack2;
+        c.DualAudioEnabled = update.DualAudioEnabled;
         c.PreferredSubtitleLanguageCode = update.PreferredSubtitleLanguageCode;
         c.SubtitleMode = update.SubtitleMode;
         c.MusicVideoCreditsMode = update.MusicVideoCreditsMode;
@@ -139,7 +145,7 @@ public class UpdateChannelHandler(
 
         c.MirrorSourceChannelId = update.MirrorSourceChannelId;
         c.PlayoutOffset = update.PlayoutOffset;
-        c.StreamingEngine = StreamingEngine.Next;
+        c.StreamingEngine = update.StreamingEngine;
         c.NextEngineTextSubtitleMode = update.NextEngineTextSubtitleMode;
         c.StreamingMode = update.StreamingMode;
         c.WatermarkId = update.WatermarkId;

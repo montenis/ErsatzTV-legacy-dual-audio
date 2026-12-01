@@ -4,5 +4,10 @@ namespace ErsatzTV.Core.Interfaces.FFmpeg;
 
 public record StreamSelectorResult(Option<MediaStream> AudioStream, Option<Subtitle> Subtitle)
 {
+    public IReadOnlyList<MediaStream> AudioStreams { get; init; } = [];
+
+    public StreamSelectorResult WithAudioStreams(IEnumerable<MediaStream> streams) =>
+        this with { AudioStreams = streams.ToList() };
+
     public static readonly StreamSelectorResult None = new(Option<MediaStream>.None, Option<Subtitle>.None);
 }

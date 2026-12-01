@@ -18,6 +18,9 @@ public class ChannelEditViewModel
     public string StreamSelector { get; set; }
     public string PreferredAudioLanguageCode { get; set; }
     public string PreferredAudioTitle { get; set; }
+    public int? PreferredAudioTrack1 { get; set; }
+    public int? PreferredAudioTrack2 { get; set; }
+    public bool DualAudioEnabled { get; set; }
     public ArtworkContentTypeModel Logo { get; set; }
     public string ExternalLogoUrl { get; set; }
     public ChannelPlayoutSource PlayoutSource { get; set; }
@@ -82,6 +85,9 @@ public class ChannelEditViewModel
             StreamSelector,
             PreferredAudioLanguageCode,
             PreferredAudioTitle,
+            PreferredAudioTrack1,
+            PreferredAudioTrack2,
+            DualAudioEnabled,
             PlayoutSource,
             PlayoutMode,
             MirrorSourceChannelId,
@@ -116,6 +122,9 @@ public class ChannelEditViewModel
             StreamSelector,
             PreferredAudioLanguageCode,
             PreferredAudioTitle,
+            PreferredAudioTrack1,
+            PreferredAudioTrack2,
+            DualAudioEnabled,
             PlayoutSource,
             PlayoutMode,
             MirrorSourceChannelId,

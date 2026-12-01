@@ -339,6 +339,15 @@ namespace ErsatzTV.Infrastructure.Sqlite.Migrations
                     b.Property<string>("PreferredAudioTitle")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("DualAudioEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PreferredAudioTrack1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PreferredAudioTrack2")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PreferredSubtitleLanguageCode")
                         .HasColumnType("TEXT");
 

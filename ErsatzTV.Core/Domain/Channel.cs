@@ -31,6 +31,9 @@ public class Channel
     public string StreamSelector { get; set; }
     public string PreferredAudioLanguageCode { get; set; }
     public string PreferredAudioTitle { get; set; }
+    public int? PreferredAudioTrack1 { get; set; }
+    public int? PreferredAudioTrack2 { get; set; }
+    public bool DualAudioEnabled { get; set; }
     public string PreferredSubtitleLanguageCode { get; set; }
     public ChannelSubtitleMode SubtitleMode { get; set; }
     public ChannelMusicVideoCreditsMode MusicVideoCreditsMode { get; set; }

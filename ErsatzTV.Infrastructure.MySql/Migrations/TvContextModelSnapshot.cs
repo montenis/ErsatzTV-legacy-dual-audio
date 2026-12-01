@@ -352,6 +352,15 @@ namespace ErsatzTV.Infrastructure.MySql.Migrations
                     b.Property<string>("PreferredAudioTitle")
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("DualAudioEnabled")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("PreferredAudioTrack1")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("PreferredAudioTrack2")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("PreferredSubtitleLanguageCode")
                         .HasColumnType("longtext");
 

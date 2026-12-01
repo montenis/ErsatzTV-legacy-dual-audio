@@ -246,6 +246,19 @@ public class CustomStreamSelector(IFileSystem fileSystem, ILogger<CustomStreamSe
                     .OrderBy(a => a.Value)
                     .Select(a => a.Key)
                     .HeadOrNone();
+                List<MediaStream> selectedAudioStreams = streamSelectorItem.AudioStreams.Count == 0
+                    ? maybeAudioStream.Match(s => new List<MediaStream> { s }, () => new List<MediaStream>())
+                    : streamSelectorItem.AudioStreams
+                        .Select(index => candidateAudioStreams.Keys.FirstOrDefault(s => s.Index == index))
+                        .Where(s => s is not null)
+                        .Cast<MediaStream>()
+                        .ToList();
+
+                if (streamSelectorItem.AudioStreams.Count > 0)
+                {
+                    maybeAudioStream = selectedAudioStreams.HeadOrNone();
+                    passesAudio = selectedAudioStreams.Count > 0;
+                }
 
                 Option<Subtitle> maybeSubtitle = candidateSubtitles
                     .OrderBy(s => s.Value)
@@ -254,7 +267,8 @@ public class CustomStreamSelector(IFileSystem fileSystem, ILogger<CustomStreamSe
 
                 if (passesAudio && passesSubtitles)
                 {
-                    return new StreamSelectorResult(maybeAudioStream, maybeSubtitle);
+                    return new StreamSelectorResult(maybeAudioStream, maybeSubtitle)
+                        .WithAudioStreams(selectedAudioStreams);
                 }
             }
         }

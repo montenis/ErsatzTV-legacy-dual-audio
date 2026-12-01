@@ -126,6 +126,7 @@ public class FFmpegLibraryProcessService : IFFmpegProcessService
         List<Subtitle> allSubtitles = await getSubtitles(playbackSettings);
 
         Option<MediaStream> maybeAudioStream = Option<MediaStream>.None;
+        IReadOnlyList<MediaStream> selectedAudioStreams = [];
         Option<Subtitle> maybeSubtitle = Option<Subtitle>.None;
 
         if (channel.StreamSelectorMode is ChannelStreamSelectorMode.Custom)
@@ -137,6 +138,7 @@ public class FFmpegLibraryProcessService : IFFmpegProcessService
                 allSubtitles,
                 shouldLogMessages: true);
             maybeAudioStream = result.AudioStream;
+            selectedAudioStreams = result.AudioStreams;
             maybeSubtitle = result.Subtitle;
 
             if (maybeAudioStream.IsNone)
@@ -172,6 +174,36 @@ public class FFmpegLibraryProcessService : IFFmpegProcessService
         if (channel.StreamSelectorMode is ChannelStreamSelectorMode.Troubleshooting && maybeSubtitle.IsNone)
         {
             maybeSubtitle = allSubtitles.HeadOrNone();
+        }
+
+        // Emit two audio tracks only when enabled. Build the second mapping from
+        // the configured source index even when the scanner metadata is incomplete.
+        if ((channel.DualAudioEnabled || channel.PreferredAudioTrack2 is not null) && maybeAudioStream.IsSome)
+        {
+            List<MediaStream> availableAudioStreams = audioVersion.MediaVersion.Streams
+                .Where(s => s.MediaStreamKind == MediaStreamKind.Audio)
+                .ToList();
+            MediaStream first = channel.PreferredAudioTrack1 is int firstIndex
+                ? availableAudioStreams.FirstOrDefault(s => s.Index == firstIndex)
+                : availableAudioStreams.FirstOrDefault(s => s.Index == maybeAudioStream.Match(a => a.Index, () => -1));
+            first ??= availableAudioStreams.FirstOrDefault() ?? maybeAudioStream.Match(a => a, () => null);
+
+            if (first is not null)
+            {
+                int secondIndex = channel.PreferredAudioTrack2
+                    ?? availableAudioStreams.FirstOrDefault(s => s.Index != first.Index)?.Index
+                    ?? first.Index;
+                MediaStream second = availableAudioStreams.FirstOrDefault(s => s.Index == secondIndex)
+                    ?? new MediaStream
+                    {
+                        Index = secondIndex,
+                        Codec = first.Codec,
+                        Channels = first.Channels,
+                        MediaStreamKind = MediaStreamKind.Audio
+                    };
+                selectedAudioStreams = [first, second];
+                maybeAudioStream = Some(first);
+            }
         }
 
         if (canProxy)
@@ -278,8 +310,9 @@ public class FFmpegLibraryProcessService : IFFmpegProcessService
 
         Option<AudioInputFile> audioInputFile = maybeAudioStream.Map(audioStream =>
         {
-            var ffmpegAudioStream = new AudioStream(audioStream.Index, audioStream.Codec, audioStream.Channels);
-            return new AudioInputFile(audioPath, new List<AudioStream> { ffmpegAudioStream }, audioState);
+            List<MediaStream> streams = selectedAudioStreams.Count > 0 ? selectedAudioStreams.ToList() : [audioStream];
+            var ffmpegAudioStreams = streams.Select(s => new AudioStream(s.Index, s.Codec, s.Channels)).ToList();
+            return new AudioInputFile(audioPath, ffmpegAudioStreams, audioState);
         });
 
         // when no audio streams are available, use null audio source

@@ -46,7 +46,7 @@ public class ComplexFilter : IPipelineStep
 
     private string[] Arguments()
     {
-        var audioLabel = "0:a";
+        var audioLabels = new List<string>();
         var videoLabel = "0:v";
         string? watermarkLabel = null;
         string? subtitleLabel = null;
@@ -245,16 +245,17 @@ public class ComplexFilter : IPipelineStep
             int inputIndex = distinctPaths.LastIndexOf(audioInputFile.Path);
             foreach ((int index, _, _) in audioInputFile.Streams)
             {
-                audioLabel = $"{inputIndex}:{index}";
+                string audioLabel = $"{inputIndex}:{index}";
                 if (audioInputFile.FilterSteps.Any(f => !string.IsNullOrWhiteSpace(f.Filter)))
                 {
                     audioFilterComplex += $"[{inputIndex}:{index}]";
                     audioFilterComplex += string.Join(
                         ",",
                         audioInputFile.FilterSteps.Select(f => f.Filter).Filter(s => !string.IsNullOrWhiteSpace(s)));
-                    audioLabel = "[a]";
+                    audioLabel = $"[a{audioLabels.Count}]";
                     audioFilterComplex += audioLabel;
                 }
+                audioLabels.Add(audioLabel);
             }
         }
 
@@ -278,7 +279,13 @@ public class ComplexFilter : IPipelineStep
             result.AddRange(["-filter_complex", filterComplex]);
         }
 
-        result.AddRange(["-map", videoLabel, "-map", audioLabel]);
+        result.Add("-map");
+        result.Add(videoLabel);
+        foreach (string audioLabel in audioLabels.DefaultIfEmpty("0:a"))
+        {
+            result.Add("-map");
+            result.Add(audioLabel);
+        }
 
         foreach (SubtitleInputFile subtitleInputFile in _maybeSubtitleInputFile.Filter(s =>
                      s.Method == SubtitleMethod.Copy ||

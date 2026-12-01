@@ -197,9 +197,16 @@ namespace ErsatzTV.Core.Next.Config
     /// </summary>
     public partial class Audio
     {
+        /// <summary>Number of output audio tracks.</summary>
+        [JsonPropertyName("tracks")]
+        public long? Tracks { get; set; }
+
         /// <summary>
         /// Bitrate in kbit/s. Unset leaves it to the encoder.
         /// </summary>
+        [JsonPropertyName("stream_indexes")]
+        public List<long>? StreamIndexes { get; set; }
+
         [JsonPropertyName("bitrate_kbps")]
         public long? BitrateKbps { get; set; }
 
